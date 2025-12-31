@@ -1,0 +1,362 @@
+import React, { useState, useMemo } from 'react';
+import { 
+  Users, 
+  UserCheck, 
+  Calendar, 
+  ClipboardCheck, 
+  TrendingUp, 
+  Search, 
+  Filter,
+  ArrowRight,
+  ShieldAlert,
+  Home,
+  Stethoscope,
+  HeartPulse,
+  Info
+} from 'lucide-react';
+
+const patients = [
+  { 
+    id: '6686-01', 
+    name: "Angélica Rosa Hammond Rudder", 
+    sex: "Mujer", 
+    age: 80, 
+    status: "Paciente hospitalizada en Semi-UCI, con evolución clínica estable durante la estancia. La patología permitió control médico adecuado, aunque la duración de la hospitalización estuvo cercana al límite ideal.", 
+    rec: "Se identifican oportunidades de mejora en la evaluación temprana del perfil clínico, para definir desde fases iniciales la posibilidad de egreso asistido. Reforzar seguimiento ambulatorio y asegurar soporte domiciliario antes del alta." 
+  },
+  { 
+    id: '7703-00', 
+    name: "Silvia De Scott", 
+    sex: "Mujer", 
+    age: 93, 
+    status: "Paciente adulta mayor, encamada, con alta dependencia funcional. Evolución clínica estable, pero con limitaciones importantes para un egreso rápido.", 
+    rec: "Se sugiere plan de egreso altamente asistido, con evaluación integral de cuidado domiciliario, apoyo de enfermería y control médico continuo para evitar reingresos." 
+  },
+  { 
+    id: '1537-00', 
+    name: "José Landecho Vásquez", 
+    sex: "Hombre", 
+    age: 84, 
+    status: "Paciente con evolución clínica favorable y control médico adecuado. Estancia alineada con lo esperado según patología.", 
+    rec: "Ampliar cobertura de seguimiento post-alta, reforzando controles ambulatorios tempranos para sostener el modelo de egreso oportuno." 
+  },
+  { 
+    id: '9756-00', 
+    name: "Ruty Peart", 
+    sex: "Mujer", 
+    age: 87, 
+    status: "Paciente estable clínicamente, sin eventos críticos, pero con comorbilidades propias de la edad.", 
+    rec: "De acuerdo con el manejo, se recomienda planificación anticipada del egreso, educación a cuidadores y seguimiento médico estrecho." 
+  },
+  { 
+    id: '2246-92', 
+    name: "Tilcia Guardia", 
+    sex: "Mujer", 
+    age: 90, 
+    status: "Paciente geriátrica con evolución estable. La edad avanzada condiciona la toma de decisiones clínicas y administrativas.", 
+    rec: "Se sugiere egreso coordinado con soporte familiar, controles frecuentes y vigilancia de signos de deterioro funcional." 
+  },
+  { 
+    id: '5552-01', 
+    name: "Azucena Orquídea Aldrete de Muñoz", 
+    sex: "Mujer", 
+    age: 56, 
+    status: "Paciente con evolución clínica favorable, sin complicaciones relevantes durante la hospitalización.", 
+    rec: "No se documentan observaciones adicionales relevantes; se considera candidata a manejo ambulatorio con seguimiento estándar." 
+  },
+  { 
+    id: '1127-01', 
+    name: "Elicina Medina Castillero de Rogers", 
+    sex: "Mujer", 
+    age: 76, 
+    status: "Paciente estable clínicamente, con patología que no ameritaba hospitalización prolongada.", 
+    rec: "No es necesario admitir este tipo de pacientes por períodos extensos. Se recomienda manejo ambulatorio supervisado desde etapas tempranas." 
+  },
+  { 
+    id: '9831-00', 
+    name: "Marcos Álvarez", 
+    sex: "Hombre", 
+    age: 91, 
+    status: "Paciente adulto mayor con cuadro clínico controlado, pero con factores de riesgo asociados a la edad.", 
+    rec: "Considerar egreso temprano cuando la condición clínica lo permita, priorizando vigilancia domiciliaria y control médico periódico." 
+  },
+  { 
+    id: '4516-00', 
+    name: "Linda M. John", 
+    sex: "Mujer", 
+    age: 84, 
+    status: "Paciente con evolución clínica estable y patología susceptible de manejo fuera del entorno hospitalario.", 
+    rec: "No es necesario hospitalizar este tipo de pacientes. Se recomienda manejo ambulatorio y control clínico estructurado." 
+  },
+  { 
+    id: '4338-01', 
+    name: "Evaristo Antonio Mina Sánchez", 
+    sex: "Hombre", 
+    age: 81, 
+    status: "Paciente con patología crónica controlable y evolución estable durante la estancia.", 
+    rec: "Control estricto de cifras tensionales y reevaluación temprana para egreso oportuno, evitando prolongaciones innecesarias." 
+  },
+  { 
+    id: '9126-00', 
+    name: "Omar Zamora Sequeira", 
+    sex: "Hombre", 
+    age: 79, 
+    status: "Paciente estable, con buena respuesta al tratamiento médico instaurado.", 
+    rec: "Manejo con líquidos y seguimiento clínico ambulatorio. No se identifica necesidad de hospitalización prolongada." 
+  },
+  { 
+    id: '9754-00', 
+    name: "Paulina Phillips", 
+    sex: "Mujer", 
+    age: 84, 
+    status: "Paciente con cuadro clínico controlado, sin complicaciones mayores.", 
+    rec: "Hidratación, manejo de impactación fecal, ajustes dietarios y seguimiento ambulatorio posterior al alta." 
+  },
+  { 
+    id: '1172-00', 
+    name: "Eduardo Allen Price", 
+    sex: "Hombre", 
+    age: 95, 
+    status: "Paciente adulto mayor con evolución clínica estable bajo tratamiento médico.", 
+    rec: "Ajuste de antihipertensivos y seguimiento cercano posterior al egreso para evitar descompensaciones." 
+  },
+  { 
+    id: '6241-00', 
+    name: "Joseph Higgs Peters", 
+    sex: "Hombre", 
+    age: 87, 
+    status: "Paciente con patología infecciosa controlada y evolución clínica favorable.", 
+    rec: "Continuar antimicrobianos según esquema definido y seguimiento ambulatorio para cierre del tratamiento." 
+  },
+  { 
+    id: '6832-00', 
+    name: "Junio Lenard Mayers Mc Kenzie", 
+    sex: "Hombre", 
+    age: 87, 
+    status: "Paciente con evolución estable y adecuada respuesta al manejo clínico.", 
+    rec: "De acuerdo con el manejo, es candidato a egreso con controles médicos posteriores." 
+  }
+];
+
+const StatCard = ({ title, value, icon: Icon, color }) => (
+  <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4 transition-all hover:shadow-md">
+    <div className={`p-3 rounded-xl ${color} text-white`}>
+      <Icon size={24} />
+    </div>
+    <div>
+      <p className="text-slate-500 text-sm font-medium">{title}</p>
+      <p className="text-2xl font-bold text-slate-800">{value}</p>
+    </div>
+  </div>
+);
+
+const PatientCard = ({ patient }) => (
+  <div className="bg-white rounded-xl border border-slate-200 p-5 hover:border-blue-300 transition-all flex flex-col justify-between group h-full">
+    <div>
+      <div className="flex justify-between items-start mb-3">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-1 rounded">
+          ID AXA: {patient.id}
+        </span>
+        <span className={`text-[10px] font-bold px-2 py-1 rounded uppercase ${patient.age > 85 ? 'bg-orange-50 text-orange-600' : 'bg-emerald-50 text-emerald-600'}`}>
+          {patient.age} Años
+        </span>
+      </div>
+      <h3 className="font-bold text-slate-800 leading-tight mb-1 group-hover:text-blue-700 transition-colors">
+        {patient.name}
+      </h3>
+      <p className="text-xs text-slate-400 mb-4 flex items-center gap-1">
+        <Users size={12} /> {patient.sex}
+      </p>
+      <div className="bg-slate-50 rounded-lg p-3 mb-4">
+        <p className="text-[11px] font-semibold text-slate-400 uppercase mb-1 flex items-center gap-1">
+          <Info size={10} /> Estatus General
+        </p>
+        <p className="text-sm text-slate-700 leading-snug">{patient.status}</p>
+      </div>
+    </div>
+    <div className="pt-4 border-t border-slate-100 mt-auto">
+      <p className="text-[11px] font-semibold text-blue-500 uppercase mb-2 flex items-center gap-1">
+        <ClipboardCheck size={12} /> Recomendación Ejecutiva
+      </p>
+      <p className="text-sm text-slate-600 italic leading-relaxed bg-blue-50/30 p-2 rounded-lg border border-blue-100/50">
+        "{patient.rec}"
+      </p>
+    </div>
+  </div>
+);
+
+const App = () => {
+  const [searchTerm, setSearchTerm] = useState('');
+  
+  const filteredPatients = useMemo(() => {
+    return patients.filter(p => 
+      p.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+      p.id.includes(searchTerm)
+    );
+  }, [searchTerm]);
+
+  const avgAge = Math.round(patients.reduce((acc, p) => acc + p.age, 0) / patients.length);
+
+  return (
+    <div className="min-h-screen bg-[#F8FAFC] font-sans text-slate-900 pb-12">
+      {/* Header */}
+      <header className="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white shadow-lg shadow-blue-200">
+              <HeartPulse size={24} />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-slate-800">Minimed</h1>
+              <p className="text-xs font-semibold text-blue-600 tracking-widest uppercase">Seguimiento Octubre</p>
+            </div>
+          </div>
+          <div className="hidden md:flex items-center gap-6">
+            <div className="text-right">
+              <p className="text-xs font-bold text-slate-400 uppercase">Programa</p>
+              <p className="text-sm font-semibold text-slate-700 italic">Egreso Temprano AXA</p>
+            </div>
+            <div className="h-10 w-px bg-slate-200"></div>
+            <div className="flex items-center gap-2 bg-slate-100 px-4 py-2 rounded-full border border-slate-200">
+              <Search size={18} className="text-slate-400" />
+              <input 
+                type="text" 
+                placeholder="Buscar por nombre o ID..." 
+                className="bg-transparent border-none outline-none text-sm w-56"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-6 py-8">
+        {/* Intro Section */}
+        <div className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div>
+            <h2 className="text-3xl font-extrabold text-slate-900 mb-2 italic">Informe Ejecutivo de Seguimiento</h2>
+            <p className="text-slate-500 max-w-2xl leading-relaxed">
+              Análisis detallado de la cohorte del Programa de Egreso Temprano. Se han procesado los 15 casos registrados 
+              enfocando la gestión en la optimización de estancia y el soporte domiciliario asistido.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 px-4 py-2 bg-emerald-50 border border-emerald-100 rounded-xl text-emerald-700 font-bold text-sm">
+            <UserCheck size={18} /> Estatus: Operación Estable
+          </div>
+        </div>
+
+        {/* Quick Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+          <StatCard title="Pacientes Analizados" value={patients.length} icon={Users} color="bg-blue-600" />
+          <StatCard title="Promedio de Edad" value={`${avgAge} años`} icon={Calendar} color="bg-indigo-600" />
+          <StatCard title="Estatus Clínico" value="100% Estable" icon={HeartPulse} color="bg-emerald-500" />
+          <StatCard title="Optimización Estancia" value="Alta" icon={TrendingUp} color="bg-amber-500" />
+        </div>
+
+        {/* Global Strategy Section */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+          <div className="lg:col-span-2 bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+            <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
+              <TrendingUp className="text-blue-600" /> Oportunidades de Mejora Detectadas
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="flex gap-4 p-5 rounded-2xl bg-blue-50/50 border border-blue-100 transition-hover hover:bg-blue-50">
+                <div className="w-12 h-12 shrink-0 bg-white rounded-xl flex items-center justify-center text-blue-600 shadow-sm border border-blue-100">
+                  <Stethoscope size={24} />
+                </div>
+                <div>
+                  <h4 className="font-bold text-blue-900 mb-1">Evaluación Anticipada</h4>
+                  <p className="text-sm text-blue-700/80 leading-relaxed">Definir perfiles de egreso asistido desde las fases iniciales de hospitalización.</p>
+                </div>
+              </div>
+              <div className="flex gap-4 p-5 rounded-2xl bg-emerald-50/50 border border-emerald-100 transition-hover hover:bg-emerald-50">
+                <div className="w-12 h-12 shrink-0 bg-white rounded-xl flex items-center justify-center text-emerald-600 shadow-sm border border-emerald-100">
+                  <Home size={24} />
+                </div>
+                <div>
+                  <h4 className="font-bold text-emerald-900 mb-1">Soporte Domiciliario</h4>
+                  <p className="text-sm text-emerald-700/80 leading-relaxed">Reforzar el seguimiento ambulatorio y asegurar cuidadores capacitados pre-alta.</p>
+                </div>
+              </div>
+              <div className="flex gap-4 p-5 rounded-2xl bg-purple-50/50 border border-purple-100 transition-hover hover:bg-purple-50">
+                <div className="w-12 h-12 shrink-0 bg-white rounded-xl flex items-center justify-center text-purple-600 shadow-sm border border-purple-100">
+                  <ClipboardCheck size={24} />
+                </div>
+                <div>
+                  <h4 className="font-bold text-purple-900 mb-1">Manejo Ambulatorio</h4>
+                  <p className="text-sm text-purple-700/80 leading-relaxed">Priorizar controles externos para patologías que no requieren estancias prolongadas.</p>
+                </div>
+              </div>
+              <div className="flex gap-4 p-5 rounded-2xl bg-orange-50/50 border border-orange-100 transition-hover hover:bg-orange-50">
+                <div className="w-12 h-12 shrink-0 bg-white rounded-xl flex items-center justify-center text-orange-600 shadow-sm border border-orange-100">
+                  <ShieldAlert size={24} />
+                </div>
+                <div>
+                  <h4 className="font-bold text-orange-900 mb-1">Vigilancia Geriátrica</h4>
+                  <p className="text-sm text-orange-700/80 leading-relaxed">Control estricto de signos de deterioro funcional y cifras tensionales post-egreso.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div className="bg-slate-900 rounded-3xl p-8 text-white flex flex-col justify-between shadow-xl">
+            <div>
+              <h3 className="text-xl font-bold mb-6 italic border-b border-slate-700 pb-2">Conclusión Ejecutiva Global</h3>
+              <p className="text-slate-300 text-sm leading-relaxed mb-6">
+                La mayoría de los pacientes presentan condiciones estables para egresos tempranos. Existe una oportunidad clara de optimización alineada con los objetivos de AXA.
+              </p>
+              <div className="space-y-4">
+                <div className="p-3 bg-slate-800/50 rounded-xl border border-slate-700">
+                  <p className="text-[10px] text-blue-400 font-bold uppercase mb-1">Puntos Clave</p>
+                  <ul className="text-xs space-y-2 text-slate-300">
+                    <li className="flex items-center gap-2">• Evaluación clínica anticipada.</li>
+                    <li className="flex items-center gap-2">• Mayor uso de manejo ambulatorio.</li>
+                    <li className="flex items-center gap-2">• Planes de egreso estructurados.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-2xl flex items-center justify-center gap-2 transition-all mt-8 shadow-lg shadow-blue-900/20 active:scale-[0.98]">
+              Exportar Informe PDF <ArrowRight size={18} />
+            </button>
+          </div>
+        </div>
+
+        {/* Patient Grid Section */}
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <h3 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
+            Desglose por Paciente <span className="bg-slate-200 text-slate-600 text-xs py-1 px-3 rounded-full">{filteredPatients.length} / 15</span>
+          </h3>
+          <div className="flex gap-2">
+            <button className="px-4 py-2 bg-white border border-slate-200 rounded-xl font-semibold text-slate-600 text-sm flex items-center gap-2 hover:bg-slate-50 transition-colors">
+              <Filter size={16} /> Ver Todos
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredPatients.map((patient) => (
+            <PatientCard key={patient.id} patient={patient} />
+          ))}
+          {filteredPatients.length === 0 && (
+            <div className="col-span-full py-32 text-center bg-white rounded-3xl border-2 border-dashed border-slate-200">
+              <Users size={48} className="mx-auto text-slate-200 mb-4" />
+              <p className="text-slate-400 font-medium italic">No se encontraron pacientes que coincidan con la búsqueda.</p>
+            </div>
+          )}
+        </div>
+      </main>
+
+      <footer className="max-w-7xl mx-auto px-6 border-t border-slate-200 mt-16 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-slate-400 text-xs font-medium">
+        <p>© 2024 Minimed - Sistema de Gestión de Egreso Temprano (AXA)</p>
+        <div className="flex gap-8">
+          <span className="flex items-center gap-1"><ShieldAlert size={14} /> Confidencial</span>
+          <span className="flex items-center gap-1"><Calendar size={14} /> Corte: Octubre 2024</span>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default App;
